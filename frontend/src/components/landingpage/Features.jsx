@@ -58,6 +58,7 @@ export default function Features() {
   return (
     <section
       id="features"
+      data-testid="landing-features-section"
       aria-labelledby="features-title"
       className="relative z-10 w-full scroll-mt-0 overflow-hidden bg-bg pb-16 lg:pb-0"
     >
@@ -171,7 +172,7 @@ export default function Features() {
             </h3>
             <p className="mt-3 text-sm leading-relaxed text-muted">
               Tidak perlu memahami istilah hukum lebih dulu. Ceritakan masalah
-              Anda dengan bahasa sehari-hari kepada Asisten AI.
+              Anda dengan Asisten AI kami.
             </p>
 
             <div className="my-7">

@@ -1,60 +1,48 @@
 import { BasePage } from "../base.page.js";
 
-const MONTH_NAMES = [
-  "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-  "Juli", "Agustus", "September", "Oktober", "November", "Desember",
-];
-
 export class PostingKasusPage extends BasePage {
   path = "/bursa/post";
 
   constructor(page) {
     super(page);
     this.container = page.getByTestId("bursa-post-page");
-    this.title = page.getByText("Ajukan Kasus ke Ruang Publik");
-    this.anonymousNote = page.getByText("secara anonim");
+    this.title = page.getByTestId("bursa-post-title");
+    this.anonymousNote = page.getByTestId("bursa-post-anonymous-note");
     this.descriptionInput = page.getByTestId("bursa-description-input");
     this.submitButton = page.getByTestId("bursa-post-submit-btn");
-    this.fileInput = page.locator('input[type="file"]');
-    this.dateButtons = page.locator('button[class*="!w-16"]');
-    this.monthTrigger = this.dropdown("Bulan");
-    this.startTimeTrigger = this.dropdown("Jam Mulai");
-    this.timeOptions = page.locator(".max-h-60 > div");
-    this.successTitle = page.getByText("Kasus Berhasil Diposting ke Ruang Publik!");
-    this.backToDashboardButton = page.getByRole("button", { name: "Kembali ke Dashboard" });
-  }
-
-  dropdown(label) {
-    return this.page
-      .locator("div.space-y-3", { has: this.page.locator("label", { hasText: label }) })
-      .locator("div.cursor-pointer")
-      .first();
+    this.fileInput = page.getByTestId("bursa-post-file-input");
+    this.calendar = page.getByTestId("monthly-calendar");
+    this.dateButtons = this.calendar.getByTestId("date-slot");
+    this.nextMonthButton = this.calendar.getByTestId("calendar-next-btn");
+    this.selectedTime = page.getByTestId("selected-time-display");
+    this.successTitle = page.getByTestId("success-title").filter({ hasText: "Kasus Berhasil Diposting ke Ruang Publik!" });
+    this.backToDashboardButton = page.getByTestId("success-action-btn");
   }
 
   categoryButton(name) {
-    return this.page.getByRole("button", { name, exact: true });
+    return this.page.getByTestId("bursa-post-category-btn").filter({ hasText: new RegExp(`^${name}$`) });
   }
 
   timeOption(time) {
-    return this.timeOptions.filter({ hasText: new RegExp(`^${time}`) });
+    return this.page.getByTestId(`time-slot-${time}`);
   }
 
   attachment(fileName) {
-    return this.page.getByText(fileName);
+    return this.page.getByTestId("file-item").filter({ hasText: fileName });
   }
 
-  /** @param {string} date tanggal YYYY-MM-DD; bulan diganti dulu bila berbeda dari bulan ini */
+  /** @param {string} date tanggal YYYY-MM-DD; kalender dipindah ke bulan berikutnya bila berbeda dari bulan ini */
   async pickDate(date, today) {
     const [, month, day] = date.split("-").map(Number);
     if (Number(today.split("-")[1]) !== month) {
-      await this.monthTrigger.click();
-      await this.page.locator(".max-h-52 > div").filter({ hasText: new RegExp(`^${MONTH_NAMES[month - 1]}`, "i") }).click();
+      await this.nextMonthButton.click();
     }
-    await this.dateButtons.filter({ hasText: new RegExp(`^\\D+${day}$`) }).click();
+    await this.dateButtons.filter({ hasText: new RegExp(`^${day}$`) }).click();
   }
 
+  /** Kartu jam sesi tampil begitu tanggal dipilih. */
   async openStartTimes() {
-    await this.startTimeTrigger.click();
+    await this.selectedTime.waitFor();
   }
 
   async pickStartTime(time) {

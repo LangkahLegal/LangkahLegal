@@ -64,7 +64,7 @@ export default function Footer() {
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="text-muted hover:text-main transition-colors"
+                    className="inline-block py-1.5 -my-1.5 text-muted hover:text-main transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -83,7 +83,7 @@ export default function Footer() {
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="text-muted hover:text-main transition-colors"
+                    className="inline-block py-1.5 -my-1.5 text-muted hover:text-main transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -102,7 +102,7 @@ export default function Footer() {
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="text-muted hover:text-main transition-colors"
+                    className="inline-block py-1.5 -my-1.5 text-muted hover:text-main transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -114,7 +114,7 @@ export default function Footer() {
 
         {/* Bawah: Copyright & Sosmed */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
-          <p>© {currentYear} LangkahLegal. All rights reserved.</p>
+          <p data-testid="footer-copyright">© {currentYear} LangkahLegal. All rights reserved.</p>
           <div className="flex items-center gap-5">
             {SOCIAL_LINKS.map((item) => (
               <a
@@ -122,7 +122,7 @@ export default function Footer() {
                 href={item.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-muted hover:text-primary-text transition-colors"
+                className="inline-block py-2 -my-2 text-muted hover:text-primary-text transition-colors"
               >
                 {item.name}
               </a>

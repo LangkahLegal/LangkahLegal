@@ -10,7 +10,7 @@ import ConsultationCard from "@/components/dashboard/ConsultationCard";
 import { consultantService } from "@/services/consultant.service";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { JADWAL_OPTIONS, WAKTU_OPTIONS, defaultFilterValues } from "@/lib/filterOptions";
-import { useDebouncedValue } from "@/lib/useDebouncedValue";
+import { MAX_SEARCH_LENGTH, useDebouncedValue } from "@/lib/useDebouncedValue";
 
 // Pilihan filter; id-nya dikirim apa adanya ke backend (GET /consultants/me/requests/active).
 const FILTER_DROPDOWNS = [
@@ -42,7 +42,7 @@ const DEFAULT_OPTIONS = defaultFilterValues(FILTER_DROPDOWNS);
 export default function ConsultantClientsPage() {
   const [options, setOptions] = useState(DEFAULT_OPTIONS);
   const [search, setSearch] = useState("");
-  const debouncedSearch = useDebouncedValue(search.trim());
+  const debouncedSearch = useDebouncedValue(search.trim().slice(0, MAX_SEARCH_LENGTH));
 
   // --- 1. Fetch Data: filter, pencarian, dan urutan dikerjakan backend ---
   const filters = { search: debouncedSearch, ...options };
@@ -93,7 +93,7 @@ export default function ConsultantClientsPage() {
               <p className="text-[10px] font-black text-muted uppercase tracking-[0.2em]">
                 Klien Aktif
               </p>
-              <h2 className="text-2xl font-black text-main tracking-tight">
+              <h2 className="text-2xl font-black text-main tracking-tight" data-testid="client-count">
                 {isLoading ? "..." : clients.length}{" "}
                 <span className="text-primary-light">Klien</span>
               </h2>
@@ -127,7 +127,7 @@ export default function ConsultantClientsPage() {
                   <LoadingState />
                 </div>
               ) : isError ? (
-                <div className="col-span-full text-center py-20 text-danger text-sm font-bold">
+                <div className="col-span-full text-center py-20 text-danger text-sm font-bold" data-testid="client-list-load-error">
                   Gagal memuat data klien.
                 </div>
               ) : clients.length > 0 ? (
@@ -155,6 +155,7 @@ export default function ConsultantClientsPage() {
                     actionIcon="restart_alt"
                     onAction={hasActiveFilter ? resetFilters : undefined}
                     className="py-12"
+                    testId="client-list-empty"
                   />
                 </div>
               )}

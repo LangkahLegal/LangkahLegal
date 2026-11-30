@@ -11,7 +11,7 @@ import FilterPanel from "@/components/layout/FilterPanel";
 import AIBanner from "@/components/explore/AIBanner";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { defaultFilterValues } from "@/lib/filterOptions";
-import { useDebouncedValue } from "@/lib/useDebouncedValue";
+import { MAX_SEARCH_LENGTH, useDebouncedValue } from "@/lib/useDebouncedValue";
 
 // Import Service
 import { consultationService } from "@/services/consultation.service";
@@ -45,7 +45,7 @@ const FILTER_DROPDOWNS = [
 const DEFAULT_OPTIONS = defaultFilterValues(FILTER_DROPDOWNS);
 
 const PRICE_INPUT_CLASS =
-  "flex-1 min-w-0 bg-transparent text-[11px] font-bold text-main placeholder:text-muted/40 outline-none text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none";
+  "flex-1 min-w-0 h-full bg-transparent text-[11px] font-bold text-main placeholder:text-muted/70 outline-none text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none";
 
 const PAGE_SIZE = 12;
 
@@ -59,7 +59,7 @@ const toPrice = (value) => {
 export default function KonsultasiPage() {
   const router = useRouter();
   const [search, setSearch] = useState("");
-  const debouncedSearch = useDebouncedValue(search.trim());
+  const debouncedSearch = useDebouncedValue(search.trim().slice(0, MAX_SEARCH_LENGTH));
   const [options, setOptions] = useState(DEFAULT_OPTIONS);
   const [priceMin, setPriceMin] = useState("");
   const [priceMax, setPriceMax] = useState("");
@@ -142,6 +142,7 @@ export default function KonsultasiPage() {
                 value={priceMin}
                 onChange={(e) => setPriceMin(e.target.value)}
                 placeholder="Min"
+                data-testid="explore-price-min-input"
                 className={PRICE_INPUT_CLASS}
               />
               <span className="text-muted/50 text-[10px] shrink-0">—</span>
@@ -151,6 +152,7 @@ export default function KonsultasiPage() {
                 value={priceMax}
                 onChange={(e) => setPriceMax(e.target.value)}
                 placeholder="Max"
+                data-testid="explore-price-max-input"
                 className={PRICE_INPUT_CLASS}
               />
             </div>
@@ -181,6 +183,7 @@ export default function KonsultasiPage() {
                       actionIcon="refresh"
                       onAction={() => refetch()}
                       className="py-12"
+                      testId="explore-load-error"
                     />
                   </div>
                 ) : filteredConsultants.length > 0 ? (
@@ -194,6 +197,7 @@ export default function KonsultasiPage() {
                       title="Tidak Ditemukan"
                       description="Tidak ada konsultan yang cocok dengan filter pencarian."
                       className="py-12"
+                      testId="explore-empty"
                     />
                   </div>
                 )}

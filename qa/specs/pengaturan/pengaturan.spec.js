@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 import { Then, When } from "../../hooks/bdd.js";
 import { routeOf, urlOf } from "../../pages/routes.js";
-import { readLocalStorage } from "../../support/browser.js";
+import { SESSION_COOKIES, readLocalStorage } from "../../support/browser.js";
 import {
   LOGOUT_CONFIRM,
   SESSION_KEYS,
@@ -14,7 +14,7 @@ import {
 
 When("pengguna keluar dari aplikasi", async ({ pengaturanPage, dialogs }) => {
   await pengaturanPage.menu("Keluar").click();
-  await dialogs.waitFor(LOGOUT_CONFIRM);
+  await dialogs.accept(LOGOUT_CONFIRM);
 });
 
 Then("aplikasi memakai tema gelap", async ({ pengaturanPage, page }) => {
@@ -23,9 +23,13 @@ Then("aplikasi memakai tema gelap", async ({ pengaturanPage, page }) => {
   expect(await readLocalStorage(page, "user-pref-theme")).toBe(THEMES.darkStored);
 });
 
-Then("seluruh data sesi terhapus dari browser", async ({ page }) => {
+Then("seluruh data sesi terhapus dari browser", async ({ page, network }) => {
   const remaining = await page.evaluate((keys) => keys.filter((key) => localStorage.getItem(key) !== null), SESSION_KEYS);
   expect(remaining).toEqual([]);
+  // Cookie httpOnly hanya bisa dihapus backend; bila layanan logout gagal, cookie kedaluwarsa dengan sendirinya.
+  if (network.calls("logout").some((call) => call.status === 200)) {
+    await expect.poll(async () => (await page.context().cookies()).filter((c) => SESSION_COOKIES.includes(c.name))).toEqual([]);
+  }
 });
 
 // ── SET-001 · Halaman pengaturan menampilkan akun dan seluruh menu
@@ -55,9 +59,8 @@ When("pengguna mengganti tema aplikasi", async ({ pengaturanPage }) => {
 // ── SET-005 · Pengguna mengurungkan keluar dari aplikasi
 
 When("pengguna mengurungkan keluar dari aplikasi", async ({ pengaturanPage, dialogs }) => {
-  dialogs.acceptConfirm = false;
   await pengaturanPage.menu("Keluar").click();
-  await dialogs.waitFor(LOGOUT_CONFIRM);
+  await dialogs.dismiss(LOGOUT_CONFIRM);
 });
 
 // ── SET-005 · Sesi tetap dibersihkan walau layanan logout bermasalah
