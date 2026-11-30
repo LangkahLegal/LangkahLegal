@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { authService } from "@/services/auth.service";
 import { getAppOrigin } from "@/lib/appOrigin";
@@ -16,9 +16,17 @@ import VerifyActions from "@/components/auth/verify/VerifyActions";
 export default function EmailVerificationPage() {
   const [code, setCode] = useState(Array(6).fill(""));
   const [isLoading, setIsLoading] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(60);
   const [errorMsg, setErrorMsg] = useState("");
   const inputs = useRef([]);
   const router = useRouter();
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setTimeout(() => setResendCooldown((value) => value - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [resendCooldown]);
 
   // --- Logic OTP Handlers (Tetap) ---
   const handleChange = (index, value) => {
@@ -65,23 +73,21 @@ export default function EmailVerificationPage() {
         return;
       }
 
-      const { email, flow, role } = JSON.parse(pending);
-      await authService.verifyOtp({
+      const { email, flow } = JSON.parse(pending);
+      const result = await authService.verifyOtp({
         email,
         token: fullCode,
         type: flow === "signup" ? "signup" : "email",
       });
 
-      sessionStorage.removeItem("pending_auth");
-      const profile = flow === "signup" ? null : await authService.getProfile();
-      const resolvedRole = role || profile?.role || "client";
-
-      if (flow === "signup" || !profile?.role) {
-        await authService.updateRole(resolvedRole);
+      const profile = result?.profile || await authService.getProfile();
+      if (!profile?.role) {
+        throw new Error("Profil akun belum selesai dibuat. Silakan coba lagi.");
       }
 
+      sessionStorage.removeItem("pending_auth");
       router.push(
-        resolvedRole === "konsultan"
+        profile.role === "konsultan"
           ? "/dashboard/consultant"
           : "/dashboard/client",
       );
@@ -93,6 +99,8 @@ export default function EmailVerificationPage() {
   };
 
   const handleResend = async () => {
+    if (resendCooldown > 0 || isResending) return;
+    setIsResending(true);
     setErrorMsg("");
     try {
       const pending = sessionStorage.getItem("pending_auth");
@@ -103,10 +111,7 @@ export default function EmailVerificationPage() {
       const { email, flow } = JSON.parse(pending);
 
       if (flow === "signup") {
-        await authService.resendSignupOtp({
-          email,
-          emailRedirectTo: `${getAppOrigin()}/auth/callback`,
-        });
+        await authService.resendSignupOtp({ email });
       } else {
         await authService.sendOtpLogin({
           email,
@@ -114,9 +119,12 @@ export default function EmailVerificationPage() {
         });
       }
       setCode(Array(6).fill(""));
+      setResendCooldown(60);
       inputs.current[0]?.focus();
     } catch (err) {
       setErrorMsg(err?.message || "Gagal mengirim ulang OTP.");
+    } finally {
+      setIsResending(false);
     }
   };
 
@@ -152,6 +160,8 @@ export default function EmailVerificationPage() {
           onSubmit={handleSubmit}
           onResend={handleResend}
           isLoading={isLoading}
+          isResending={isResending}
+          resendCooldown={resendCooldown}
           isDisableSubmit={code.join("").length < 6}
         />
       </main>

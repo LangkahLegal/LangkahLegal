@@ -82,6 +82,7 @@ export const setAuthSession = (session) => {
   clearLegacyTokens();
   window.localStorage.setItem(SESSION_KEY, "1");
   if (loginMethod) window.localStorage.setItem(LOGIN_METHOD_KEY, loginMethod);
+  ROLE_KEYS.forEach((key) => window.localStorage.removeItem(key));
   if (role) ROLE_KEYS.forEach((key) => window.localStorage.setItem(key, role));
 
   notifyAuthChange();

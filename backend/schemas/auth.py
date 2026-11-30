@@ -28,7 +28,7 @@ class ResendOtpPayload(BaseModel):
 class VerifyOtpPayload(BaseModel):
     email: str
     token: str
-    type: Optional[str] = "email"
+    type: Literal["signup", "email", "recovery"] = "email"
 
 
 class PasswordLoginPayload(BaseModel):
