@@ -22,6 +22,17 @@ Then("setiap halaman informasi berhasil dimuat dengan judulnya", async ({ world 
   }
 });
 
+// ── PUB-014 · Kebijakan privasi prototipe
+
+When("pengguna membuka kebijakan privasi", async ({ page }) => {
+  await page.goto(routeOf("kebijakan privasi"));
+});
+
+Then("kebijakan menjelaskan prototipe akademik dan menampilkan kontak privasi", async ({ page }) => {
+  await expect(page.getByText(/prototipe akademik untuk mata kuliah/i)).toBeVisible();
+  await expect(page.getByRole("link", { name: "halo@langkahlegal.id" }).first()).toHaveAttribute("href", /^mailto:halo@langkahlegal\.id/);
+});
+
 // ── PUB-013 · Alamat yang tidak dikenal menampilkan halaman tidak ditemukan
 
 When("pengguna membuka alamat yang tidak dikenal", async ({ page, world }) => {

@@ -44,6 +44,9 @@ export default function Footer() {
               terpercaya.
             </p>
             <p className="text-xs text-muted/80">
+              Prototipe akademik. Gunakan data sintetis; bukan layanan atau nasihat hukum.
+            </p>
+            <p className="text-xs text-muted/80">
               Jakarta, Indonesia •{" "}
               <a
                 href="mailto:halo@langkahlegal.id"

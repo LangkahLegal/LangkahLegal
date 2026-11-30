@@ -7,29 +7,41 @@ import { MaterialIcon, Button, LegalCard } from "@/components/ui";
 
 const PRIVACY_CONTENT = [
   {
-    title: "Komitmen Kami",
-    icon: "security",
-    content: "Kami melindungi data pribadi Anda sesuai dengan ketentuan yang berlaku saat menggunakan platform LangkahLegal."
+    title: "Ruang Lingkup Prototipe",
+    icon: "science",
+    content: "LangkahLegal adalah prototipe akademik untuk mata kuliah, bukan layanan hukum. Gunakan hanya data sintetis; jangan masukkan identitas, perkara, percakapan, atau dokumen nyata."
   },
   {
-    title: "Informasi yang Dikumpulkan",
+    title: "Data dan Tujuan",
     icon: "dataset",
-    content: "Kami mengumpulkan Data Identitas (NIK, kontak), Data Kasus (dokumen yang Anda unggah), dan Data Teknis demi keamanan sistem."
+    content: "Prototipe dapat memproses profil akun, isi chat AI, data konsultasi, dokumen unggahan, data teknis, dan transaksi sandbox untuk mendemonstrasikan fitur aplikasi."
   },
   {
-    title: "Penggunaan Informasi",
-    icon: "query_stats",
-    content: "Data Anda hanya digunakan untuk memfasilitasi sesi konsultasi hukum yang akurat serta mematuhi hukum RI."
+    title: "Penyedia Layanan",
+    icon: "cloud",
+    content: "Data demo dapat diproses oleh Supabase, Google Gemini, Voyage AI, Midtrans sandbox, Brevo, dan penyedia deployment. Layanan cloud tersebut dapat memproses data di luar Indonesia."
   },
   {
-    title: "Kerahasiaan",
+    title: "Keamanan dan AI",
     icon: "lock_person",
-    content: "Komunikasi Anda dengan Konsultan dilindungi asas kerahasiaan hukum dengan enkripsi ujung-ke-ujung."
+    content: "Akses aplikasi dan penyimpanan dibatasi dengan kontrol teknis yang tersedia. Komunikasi tidak menggunakan enkripsi ujung-ke-ujung karena server dan penyedia AI perlu memproses isi. Keluaran AI wajib diverifikasi dan bukan nasihat hukum."
   },
   {
-    title: "Hak Anda",
+    title: "Retensi Demo",
+    icon: "delete_sweep",
+    content: "Database, storage, dan log demo direncanakan dihapus paling lambat 30 hari setelah nilai final atau segera saat tidak lagi diperlukan. Penghapusan ini merupakan tindakan operasional tim, bukan fitur otomatis."
+  },
+  {
+    title: "Hak dan Kontak",
     icon: "admin_panel_settings",
-    content: "Anda berhak meminta salinan, melakukan koreksi, maupun penghapusan penuh data Anda dari sistem kami."
+    content: (
+      <span>
+        Koreksi profil serta penghapusan chat atau dokumen tertentu tersedia di aplikasi. Untuk meminta akses, koreksi, pembatasan, atau penghapusan data demo lain, hubungi{" "}
+        <a className="text-primary hover:underline" href="mailto:halo@langkahlegal.id?subject=Permintaan%20Privasi%20LangkahLegal">
+          halo@langkahlegal.id
+        </a>. Permintaan ditangani manual sesuai cakupan prototipe dan kewajiban penyimpanan yang berlaku.
+      </span>
+    )
   }
 ];
 
@@ -48,7 +60,7 @@ export default function PrivacyPage() {
             Kebijakan Privasi
           </h1>
           <p className="text-sm text-muted">
-            Pembaruan Terakhir: 25 Mei 2026
+            Pembaruan Terakhir: 30 November 2026
           </p>
         </section>
 

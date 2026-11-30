@@ -97,6 +97,14 @@ const logoutMutation = useMutation({
 
   const INFO_SETTINGS = [
     {
+      id: "privacy",
+      icon: "policy",
+      label: "Privasi & Data Saya",
+      description: "Lihat penggunaan data dan kanal permintaan",
+      path: "/privacy",
+      tone: "primary",
+    },
+    {
       id: "about",
       icon: "info",
       label: "Tentang LangkahLegal",

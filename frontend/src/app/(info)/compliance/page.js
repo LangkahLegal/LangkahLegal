@@ -7,29 +7,29 @@ import { MaterialIcon, Button, LegalCard } from "@/components/ui";
 
 const COMPLIANCE_CONTENT = [
   {
-    title: "Regulasi Nasional",
-    icon: "account_balance",
-    content: "LangkahLegal sepenuhnya tunduk pada peraturan perundang-undangan RI, termasuk UU ITE."
+    title: "Status Prototipe",
+    icon: "science",
+    content: "LangkahLegal merupakan prototipe akademik terbatas, bukan layanan publik atau komersial dan bukan penyedia nasihat hukum."
   },
   {
-    title: "Perlindungan Data Pribadi",
+    title: "Perlindungan Data",
     icon: "policy",
-    content: "Sistem keamanan kami dirancang sejalan dengan UU PDP untuk mencegah kebocoran data Klien maupun Konsultan."
+    content: "Desain prototipe mempertimbangkan prinsip pelindungan data dan keamanan dasar. Penilaian ini tidak menyatakan kepatuhan hukum atau keamanan secara menyeluruh."
   },
   {
-    title: "Verifikasi Konsultan",
+    title: "Profil Konsultan",
     icon: "verified",
-    content: "Semua Konsultan Hukum telah melewati verifikasi ketat (KYC) dan dipastikan memiliki izin praktik resmi."
+    content: "Profil konsultan pada demo merupakan data dummy. Status profesi dan izin praktik nyata tidak diverifikasi untuk penggunaan layanan profesional."
   },
   {
-    title: "Anti Pencucian Uang (AML)",
+    title: "Pembayaran",
     icon: "money_off",
-    content: "Kami berkolaborasi dengan Payment Gateway berlisensi Bank Indonesia untuk mencegah transaksi mencurigakan."
+    content: "Alur pembayaran hanya menggunakan Midtrans sandbox. Prototipe tidak menerima uang nyata dan belum menyediakan proses refund produksi."
   },
   {
-    title: "Audit Keamanan",
+    title: "Batas Pengujian",
     icon: "fact_check",
-    content: "Kami melakukan audit keamanan independen secara berkala untuk memenuhi standar kepatuhan terbaru."
+    content: "Kontrol source code diuji dalam lingkup proyek. Audit independen, pentest produksi, dan sertifikasi tidak dilakukan untuk demo mata kuliah."
   }
 ];
 
