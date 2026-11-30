@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { getStoredRole, hasStoredSession } from "@/lib/authStorage";
+import { clearAuthSession, getStoredRole, hasStoredSession } from "@/lib/authStorage";
 import { useClientValue } from "@/lib/useClientValue";
+import { authService } from "@/services/auth.service";
 
 const ROLE_HOME = {
   admin: "/dashboard/admin",
@@ -67,7 +68,33 @@ export default function AuthGuard({
   // Sesi hanya ada di browser; server selalu merender keadaan "belum siap".
   const isReady = useClientValue(readIsReady, false);
   const hasSession = useClientValue(readHasSession, false);
-  const role = useClientValue(readRole, null);
+  const storedRole = useClientValue(readRole, null);
+  const [verifiedRole, setVerifiedRole] = useState(null);
+  const [validationDone, setValidationDone] = useState(false);
+  const isValidating = requireAuth && hasSession && !validationDone;
+  const role = verifiedRole || storedRole;
+
+  useEffect(() => {
+    if (!isReady || !requireAuth || !hasSession) return;
+
+    let active = true;
+    authService.getProfile()
+      .then((profile) => {
+        const profileRole = normalizeRole(profile?.role);
+        if (!profileRole) throw new Error("Profil akun tidak valid.");
+        if (active) setVerifiedRole(profileRole);
+      })
+      .catch(() => {
+        if (!active) return;
+        clearAuthSession();
+        router.replace("/auth/login");
+      })
+      .finally(() => {
+        if (active) setValidationDone(true);
+      });
+
+    return () => { active = false; };
+  }, [hasSession, isReady, requireAuth, router]);
 
   const isRolePage = pathname === "/auth/role" || pathname === "/role";
   const allowedRoles = allowedRolesFor(pathname);
@@ -120,7 +147,7 @@ export default function AuthGuard({
     const isWaitingForLogin =
       requireAuth && !hasSession && !isRolePage;
 
-    if (!isReady || isWaitingForLogin || mustLeave) {
+    if (!isReady || isValidating || isWaitingForLogin || mustLeave) {
       return (
         <div className="min-h-screen flex items-center justify-center bg-bg text-main">
           <div className="flex flex-col items-center gap-3">
@@ -134,7 +161,7 @@ export default function AuthGuard({
     }
 
     return children;
-  }, [children, hasSession, isReady, mustLeave, isRolePage, requireAuth]);
+  }, [children, hasSession, isReady, isValidating, mustLeave, isRolePage, requireAuth]);
 
   return content;
 }
