@@ -7,31 +7,65 @@ import { MaterialIcon, Button, LegalCard } from "@/components/ui";
 
 const TERMS_CONTENT = [
   {
-    title: "Layanan Platform",
-    icon: "handshake",
-    content: "Kami menghubungkan Anda dengan Konsultan Hukum profesional. Saran hukum sepenuhnya menjadi tanggung jawab Konsultan."
+    title: "Tentang Prototipe",
+    icon: "science",
+    content:
+      "LangkahLegal adalah prototipe akademik untuk demonstrasi mata kuliah. Platform ini bukan layanan hukum komersial, kantor advokat, atau pengganti konsultasi dengan advokat yang berwenang.",
   },
   {
-    title: "Kewajiban Pengguna",
+    title: "Penggunaan yang Diizinkan",
     icon: "rule",
     content: (
       <ul className="list-disc pl-5 space-y-1 marker:text-primary">
-        <li>Berikan informasi yang akurat.</li>
-        <li>Dilarang menggunakan platform untuk tujuan ilegal.</li>
-        <li>Jaga etika komunikasi dengan Konsultan.</li>
+        <li>Gunakan akun dan data sintetis atau dummy saja.</li>
+        <li>Jangan unggah identitas, perkara, percakapan, atau dokumen nyata.</li>
+        <li>Jangan memakai platform untuk tindakan melanggar hukum, merugikan orang lain, atau mengganggu keamanan sistem.</li>
+        <li>Jaga kerahasiaan akun dan berikan informasi demo yang akurat.</li>
       </ul>
-    )
+    ),
   },
   {
-    title: "Pembayaran & Refund",
+    title: "Fitur AI",
+    icon: "smart_toy",
+    content:
+      "Jawaban AI hanya memberi informasi hukum umum untuk keperluan demo. Jawaban dapat keliru, tidak lengkap, atau tidak sesuai keadaan terbaru. Periksa kembali sumbernya dan jangan gunakan jawaban AI sebagai dasar keputusan hukum.",
+  },
+  {
+    title: "Profil Konsultan dan Konsultasi",
+    icon: "person_search",
+    content:
+      "Profil konsultan, status verifikasi, jadwal, dan konsultasi dalam prototipe memakai data dummy. Fitur ini tidak membentuk hubungan advokat–klien dan tidak menjamin kerahasiaan profesi sebagaimana hubungan dengan advokat nyata.",
+  },
+  {
+    title: "Pembayaran Demo",
     icon: "payments",
-    content: "Pembayaran dilakukan via sistem resmi LangkahLegal. Refund hanya berlaku jika dibatalkan sebelum jadwal konsultasi dimulai."
+    content:
+      "Seluruh alur pembayaran memakai Midtrans sandbox. Tidak ada uang nyata yang diterima dan tidak ada layanan refund produksi. Jangan memasukkan kartu, rekening, atau data keuangan nyata.",
   },
   {
-    title: "Batasan Tanggung Jawab",
+    title: "Hak Kekayaan Intelektual",
+    icon: "copyright",
+    content:
+      "Kode, tampilan, merek, dan materi demo tetap menjadi milik pemegang hak masing-masing. Pengguna bertanggung jawab memastikan materi yang diunggah tidak melanggar hak pihak lain.",
+  },
+  {
+    title: "Keamanan dan Ketersediaan",
+    icon: "security",
+    content:
+      "Tim menerapkan pengamanan dasar sesuai kebutuhan prototipe, tetapi tidak menjamin sistem selalu tersedia atau bebas dari kesalahan dan risiko keamanan. Laporkan masalah melalui kontak yang tersedia agar dapat ditangani.",
+  },
+  {
+    title: "Tanggung Jawab dan Keluhan",
     icon: "gavel",
-    content: "LangkahLegal tidak bertanggung jawab atas hasil akhir atau proses hukum yang timbul dari saran Konsultan."
-  }
+    content: (
+      <span>
+        Batas prototipe ini tidak menghapus tanggung jawab yang tetap berlaku menurut hukum. Untuk pertanyaan, keluhan, atau permintaan terkait penggunaan platform, hubungi{" "}
+        <a className="text-primary hover:underline" href="mailto:langkahlegal@gmail.com?subject=Keluhan%20LangkahLegal">
+          langkahlegal@gmail.com
+        </a>.
+      </span>
+    ),
+  },
 ];
 
 export default function TermsPage() {
@@ -49,7 +83,7 @@ export default function TermsPage() {
             Syarat & Ketentuan
           </h1>
           <p className="text-sm text-muted">
-            Pembaruan Terakhir: 25 Mei 2026
+            Pembaruan Terakhir: 30 November 2026
           </p>
         </section>
 

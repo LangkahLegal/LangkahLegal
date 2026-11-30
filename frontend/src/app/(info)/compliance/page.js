@@ -7,30 +7,53 @@ import { MaterialIcon, Button, LegalCard } from "@/components/ui";
 
 const COMPLIANCE_CONTENT = [
   {
-    title: "Status Prototipe",
+    title: "Status dan Batas Penilaian",
     icon: "science",
-    content: "LangkahLegal merupakan prototipe akademik terbatas, bukan layanan publik atau komersial dan bukan penyedia nasihat hukum."
+    content:
+      "LangkahLegal adalah prototipe akademik terbatas, bukan layanan publik atau komersial. Halaman ini menjelaskan acuan desain, bukan sertifikat atau pernyataan bahwa seluruh kewajiban hukum sudah dipenuhi.",
   },
   {
-    title: "Perlindungan Data",
+    title: "Pelindungan Data Pribadi",
     icon: "policy",
-    content: "Desain prototipe mempertimbangkan prinsip pelindungan data dan keamanan dasar. Penilaian ini tidak menyatakan kepatuhan hukum atau keamanan secara menyeluruh."
+    content:
+      "Desain mengacu pada prinsip UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi: tujuan yang jelas, data secukupnya, transparansi, keamanan, retensi terbatas, dan penghormatan hak pengguna. Karena demo hanya boleh memakai data sintetis, proses hak dan penghapusan data lain masih ditangani manual.",
   },
   {
-    title: "Profil Konsultan",
-    icon: "verified",
-    content: "Profil konsultan pada demo merupakan data dummy. Status profesi dan izin praktik nyata tidak diverifikasi untuk penggunaan layanan profesional."
+    title: "Sistem dan Transaksi Elektronik",
+    icon: "dns",
+    content:
+      "UU ITE dan PP No. 71 Tahun 2019 menjadi acuan untuk informasi layanan yang jelas serta sistem yang andal, aman, dan dapat dipertanggungjawabkan. Status dan kewajiban pendaftaran PSE belum ditetapkan karena prototipe belum dioperasikan sebagai layanan publik.",
   },
   {
-    title: "Pembayaran",
-    icon: "money_off",
-    content: "Alur pembayaran hanya menggunakan Midtrans sandbox. Prototipe tidak menerima uang nyata dan belum menyediakan proses refund produksi."
+    title: "Penggunaan AI yang Bertanggung Jawab",
+    icon: "smart_toy",
+    content:
+      "Fitur AI mengikuti arah etika SE Menkominfo No. 9 Tahun 2023, terutama transparansi, keamanan, pelindungan data, dan akuntabilitas. AI hanya mendukung pencarian informasi umum; AI bukan advokat, tidak mengambil keputusan hukum, dan hasilnya tetap perlu diperiksa manusia.",
   },
   {
-    title: "Batas Pengujian",
-    icon: "fact_check",
-    content: "Kontrol source code diuji dalam lingkup proyek. Audit independen, pentest produksi, dan sertifikasi tidak dilakukan untuk demo mata kuliah."
-  }
+    title: "Profesi Advokat",
+    icon: "gavel",
+    content:
+      "UU No. 18 Tahun 2003 tentang Advokat menjadi acuan saat layanan melibatkan advokat nyata. Pada demo, profil konsultan dan status verifikasi adalah data dummy. Interaksi demo tidak membentuk hubungan advokat–klien dan tidak boleh dianggap sebagai jasa hukum profesional.",
+  },
+  {
+    title: "Informasi untuk Pengguna",
+    icon: "consumer_affairs",
+    content:
+      "Prinsip UU No. 8 Tahun 1999 tentang Perlindungan Konsumen digunakan untuk menjaga informasi tetap benar, jelas, tidak menyesatkan, dan mudah dipahami. Batas layanan dijelaskan tanpa menghapus tanggung jawab yang tetap berlaku menurut hukum.",
+  },
+  {
+    title: "Pembayaran dan Pengujian",
+    icon: "payments",
+    content:
+      "Pembayaran hanya disimulasikan melalui Midtrans sandbox; tidak ada uang nyata atau refund produksi. Pengujian dilakukan dalam lingkup proyek. Audit independen, pentest produksi, sertifikasi, dan penilaian kepatuhan menyeluruh belum dilakukan.",
+  },
+  {
+    title: "Referensi yang Belum Diverifikasi",
+    icon: "warning",
+    content:
+      "Salinan yang berjudul PP No. 33 Tahun 2026 masih berstatus BELUM TERVERIFIKASI. Dokumen tersebut tidak dipakai sebagai dasar kewajiban aktif atau klaim kepatuhan LangkahLegal.",
+  },
 ];
 
 export default function CompliancePage() {
@@ -45,10 +68,10 @@ export default function CompliancePage() {
         <section className="relative pt-4 pb-8 px-6 lg:px-12 flex flex-col items-center text-center">
           <div className="absolute inset-0 bg-gradient-to-b from-primary-light/10 to-transparent -z-10" />
           <h1 className="text-3xl md:text-4xl font-black font-headline text-main mb-2 leading-tight tracking-tight">
-            Kepatuhan Hukum
+            Kepatuhan Regulasi
           </h1>
           <p className="text-sm text-muted">
-            Pembaruan Terakhir: 25 Mei 2026
+            Pembaruan Terakhir: 30 November 2026
           </p>
         </section>
 

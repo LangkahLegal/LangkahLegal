@@ -7,42 +7,65 @@ import { MaterialIcon, Button, LegalCard } from "@/components/ui";
 
 const PRIVACY_CONTENT = [
   {
-    title: "Ruang Lingkup Prototipe",
+    title: "Cakupan Kebijakan",
     icon: "science",
-    content: "LangkahLegal adalah prototipe akademik untuk mata kuliah, bukan layanan hukum. Gunakan hanya data sintetis; jangan masukkan identitas, perkara, percakapan, atau dokumen nyata."
+    content:
+      "Kebijakan ini menjelaskan pemrosesan data dalam prototipe akademik LangkahLegal. Prototipe bukan layanan hukum untuk masyarakat umum. Gunakan hanya data sintetis atau dummy; jangan masukkan data pribadi, perkara, percakapan, atau dokumen nyata.",
   },
   {
-    title: "Data dan Tujuan",
+    title: "Data yang Diproses",
     icon: "dataset",
-    content: "Prototipe dapat memproses profil akun, isi chat AI, data konsultasi, dokumen unggahan, data teknis, dan transaksi sandbox untuk mendemonstrasikan fitur aplikasi."
+    content:
+      "Untuk menjalankan demo, sistem dapat memproses nama dan email akun, foto profil, peran pengguna, isi chat AI, data konsultasi, dokumen unggahan, aktivitas teknis, serta data transaksi sandbox. Data yang diisi pengguna diproses sesuai fitur yang dipilih.",
   },
   {
-    title: "Penyedia Layanan",
+    title: "Tujuan dan Dasar Pemrosesan",
+    icon: "fact_check",
+    content:
+      "Data demo dipakai untuk membuat akun, menjalankan fitur, menjaga keamanan, menguji aplikasi, dan menangani permintaan pengguna. Pemrosesan dibatasi sesuai tujuan demo dan dapat didasarkan pada persetujuan, pelaksanaan fitur yang diminta, kewajiban hukum, atau kepentingan sah yang dinilai sesuai konteks.",
+  },
+  {
+    title: "Pihak yang Membantu Pemrosesan",
     icon: "cloud",
-    content: "Data demo dapat diproses oleh Supabase, Google Gemini, Voyage AI, Midtrans sandbox, Brevo, dan penyedia deployment. Layanan cloud tersebut dapat memproses data di luar Indonesia."
+    content:
+      "Prototipe menggunakan Supabase untuk akun dan penyimpanan, Google Gemini serta Voyage AI untuk fitur AI, Midtrans sandbox untuk simulasi pembayaran, Brevo untuk email, dan penyedia deployment. Data demo dapat diproses pada infrastruktur di luar Indonesia; karena itu data nyata tidak boleh dimasukkan.",
   },
   {
-    title: "Keamanan dan AI",
+    title: "AI dan Kerahasiaan",
+    icon: "smart_toy",
+    content:
+      "Pesan ke fitur AI diproses oleh server dan penyedia AI, sehingga bukan komunikasi terenkripsi ujung-ke-ujung dan bukan komunikasi advokat–klien. Sistem mencoba menyamarkan sebagian informasi pribadi sebelum pemrosesan AI, tetapi penyamaran otomatis tidak selalu sempurna. Jawaban AI bukan nasihat hukum.",
+  },
+  {
+    title: "Keamanan dan Insiden",
     icon: "lock_person",
-    content: "Akses aplikasi dan penyimpanan dibatasi dengan kontrol teknis yang tersedia. Komunikasi tidak menggunakan enkripsi ujung-ke-ujung karena server dan penyedia AI perlu memproses isi. Keluaran AI wajib diverifikasi dan bukan nasihat hukum."
+    content:
+      "Akses dan penyimpanan dilindungi dengan kontrol teknis yang tersedia untuk prototipe. Tidak ada sistem yang sepenuhnya bebas risiko. Jika terjadi insiden pelindungan data, tim akan mencatat, menangani, dan memberikan pemberitahuan sesuai kewajiban yang berlaku.",
   },
   {
-    title: "Retensi Demo",
+    title: "Penyimpanan dan Penghapusan",
     icon: "delete_sweep",
-    content: "Database, storage, dan log demo direncanakan dihapus paling lambat 30 hari setelah nilai final atau segera saat tidak lagi diperlukan. Penghapusan ini merupakan tindakan operasional tim, bukan fitur otomatis."
+    content:
+      "Database, file, dan log demo direncanakan dihapus paling lambat 30 hari setelah nilai final atau lebih cepat saat tidak diperlukan. Proses ini masih dilakukan secara operasional oleh tim, bukan otomatis. Data tertentu dapat disimpan lebih lama jika diwajibkan hukum atau diperlukan untuk menyelesaikan masalah yang sah.",
   },
   {
-    title: "Hak dan Kontak",
+    title: "Hak Pengguna",
     icon: "admin_panel_settings",
+    content:
+      "Sesuai ketentuan yang berlaku, pengguna dapat meminta informasi dan akses, memperbaiki data, menarik persetujuan, membatasi atau mengakhiri pemrosesan, serta meminta penghapusan. Beberapa hak dapat dibatasi jika ada kewajiban hukum atau data pihak lain yang harus dilindungi. Koreksi profil serta penghapusan chat atau dokumen tertentu tersedia di aplikasi.",
+  },
+  {
+    title: "Permintaan dan Keluhan",
+    icon: "contact_support",
     content: (
       <span>
-        Koreksi profil serta penghapusan chat atau dokumen tertentu tersedia di aplikasi. Untuk meminta akses, koreksi, pembatasan, atau penghapusan data demo lain, hubungi{" "}
-        <a className="text-primary hover:underline" href="mailto:halo@langkahlegal.id?subject=Permintaan%20Privasi%20LangkahLegal">
-          halo@langkahlegal.id
-        </a>. Permintaan ditangani manual sesuai cakupan prototipe dan kewajiban penyimpanan yang berlaku.
+        Permintaan privasi dan keluhan ditangani manual. Kirim jenis permintaan serta email akun ke{" "}
+        <a className="text-primary hover:underline" href="mailto:langkahlegal@gmail.com?subject=Permintaan%20Privasi%20LangkahLegal">
+          langkahlegal@gmail.com
+        </a>. Tim dapat meminta verifikasi secukupnya untuk mencegah akses oleh pihak yang tidak berhak.
       </span>
-    )
-  }
+    ),
+  },
 ];
 
 export default function PrivacyPage() {
@@ -51,7 +74,7 @@ export default function PrivacyPage() {
   return (
     <div className="relative selection:bg-primary/30 bg-bg min-h-screen transition-colors duration-500 font-primary">
       <Navbar />
-      
+
       <main className="pt-24 pb-16 overflow-x-hidden min-h-[80vh]">
         {/* Premium Hero Section - Compact */}
         <section className="relative pt-4 pb-8 px-6 lg:px-12 flex flex-col items-center text-center">
