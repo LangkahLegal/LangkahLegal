@@ -21,6 +21,7 @@ export default function VerifyActions({
         isLoading={isLoading}
         disabled={isDisableSubmit}
         className="!py-4 shadow-soft"
+        data-testid="otp-verify-btn"
       >
         Verifikasi
       </Button>
