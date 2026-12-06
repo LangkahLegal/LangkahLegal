@@ -1,6 +1,7 @@
 import base64
 import hashlib
 import json
+import logging
 import secrets
 from typing import Optional
 from urllib.parse import urlencode
@@ -25,6 +26,7 @@ from schemas.auth import (
 )
 
 PASSWORD_LOGIN = "password"
+logger = logging.getLogger(__name__)
 
 
 def _get_service_headers() -> dict:
@@ -57,9 +59,18 @@ def _raise_auth_error(response: httpx.Response) -> None:
             or detail
         )
     except ValueError:
-        pass
+        payload = None
 
-    raise AppError(detail, status_code=response.status_code)
+    if response.status_code == 526:
+        detail = "Layanan email gagal memverifikasi sertifikat SMTP. Periksa konfigurasi SMTP Supabase."
+    logger.error(
+        "Supabase Auth gagal: status=%s path=%s payload=%s body=%s",
+        response.status_code,
+        response.request.url.path,
+        payload,
+        response.text[:500],
+    )
+    raise AppError(detail, status_code=502 if response.status_code == 526 else response.status_code)
 
 
 def _generate_pkce_pair() -> tuple[str, str]:

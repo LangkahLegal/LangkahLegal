@@ -93,11 +93,9 @@ export default function ResetPasswordPage() {
         newPassword: formData.newPassword,
       });
 
-      // Karena backend memutus sesi (logout) demi keamanan setelah reset password,
-      // kita arahkan pengguna ke halaman login.
+      // Backend memutus sesi setelah reset; halaman login menjadi langkah berikutnya.
       clearAuthSession();
-      alert("Password berhasil diubah! Silakan login dengan password baru Anda.");
-      router.replace("/auth/login");
+      router.replace("/auth/login?password_reset=success");
     } catch (err) {
       setErrorMsg(err?.message || "Gagal mengatur ulang password. Sesi mungkin kadaluarsa.");
     } finally {
