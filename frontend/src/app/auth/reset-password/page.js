@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authService } from "@/services/auth.service";
+import { clearAuthSession } from "@/lib/authStorage";
 import Link from "next/link";
 
 import ResetPasswordHeader from "@/components/auth/reset-password/ResetPasswordHeader";
@@ -94,10 +95,9 @@ export default function ResetPasswordPage() {
         newPassword: formData.newPassword,
       });
 
-      // Karena backend memutus sesi (logout) demi keamanan setelah reset password,
-      // kita arahkan pengguna ke halaman login.
-      toast.success("Password berhasil diubah! Silakan login dengan password baru Anda.");
-      router.replace("/auth/login");
+      // Backend memutus sesi setelah reset; halaman login menjadi langkah berikutnya.
+      clearAuthSession();
+      router.replace("/auth/login?password_reset=success");
     } catch (err) {
       setErrorMsg(err?.message || "Gagal mengatur ulang password. Sesi mungkin kadaluarsa.");
     } finally {

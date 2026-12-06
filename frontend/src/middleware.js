@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 
-export function middleware() {
+export function middleware(request) {
+  if (!request.cookies.get("ll_token") && !request.cookies.get("ll_refresh")) {
+    return NextResponse.redirect(new URL("/auth/login", request.url));
+  }
   return NextResponse.next();
 }
 
@@ -13,6 +16,8 @@ export const config = {
     "/setting/:path*",
     "/bursa/:path*",
     "/request/:path*",
-    "/auth/:path*",
+    "/payment/:path*",
+    "/verification/:path*",
+    "/knowledge/:path*",
   ],
 };

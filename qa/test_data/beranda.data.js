@@ -13,5 +13,5 @@ export const INFO_PAGES = [
   { page: "tentang kami", title: "Mendigitalisasi" },
   { page: "kebijakan privasi", title: "Kebijakan Privasi" },
   { page: "syarat dan ketentuan", title: "Syarat & Ketentuan" },
-  { page: "kepatuhan hukum", title: "Kepatuhan Hukum" },
+  { page: "kepatuhan hukum", title: "Kepatuhan Regulasi" },
 ];

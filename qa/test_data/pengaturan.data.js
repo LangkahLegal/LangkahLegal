@@ -1,12 +1,13 @@
 import path from "node:path";
 import { FILES_DIR } from "../support/env.js";
 
-export const SETTINGS_MENU = ["Profil Saya", "Tema Aplikasi", "Keamanan & Sandi", "Tentang LangkahLegal", "Keluar"];
+export const SETTINGS_MENU = ["Profil Saya", "Tema Aplikasi", "Keamanan & Sandi", "Privasi & Data Saya", "Tentang LangkahLegal", "Keluar"];
 
 /** Menu pengaturan dan halaman yang dibukanya. */
 export const SETTINGS_DESTINATIONS = [
   { menu: "Profil Saya", page: "pengaturan profil" },
   { menu: "Keamanan & Sandi", page: "pengaturan keamanan" },
+  { menu: "Privasi & Data Saya", page: "kebijakan privasi" },
   { menu: "Tentang LangkahLegal", page: "tentang aplikasi" },
 ];
 
