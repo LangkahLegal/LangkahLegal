@@ -1,0 +1,8 @@
+{
+  "name": "langkahlegal",
+  "private": true,
+  "scripts": {
+    "review": "node scripts/review.mjs",
+    "review:status": "ssh vps ll-review status"
+  }
+}
