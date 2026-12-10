@@ -110,3 +110,18 @@ Menghasilkan daftar slot waktu 30-menit yang bisa dipesan klien pada tanggal ter
 disesuaikan dengan durasi konsultasi yang dipilih.
 """,
 }
+
+GET_CONSULTANT_SUMMARY = {
+    "summary": "Ringkasan jumlah konsultan",
+    "description": "Menghitung konsultan per status verifikasi dan per spesialisasi, plus total aktif/nonaktif. Wajib login.",
+}
+
+UPDATE_CONSULTANT = {
+    "summary": "Ubah profil konsultan",
+    "description": "Hanya pemilik profil atau admin. Tanpa login 401, bukan pemilik 403, tidak ditemukan 404.",
+}
+
+DELETE_CONSULTANT = {
+    "summary": "Hapus konsultan",
+    "description": "Hanya pemilik profil atau admin. Tanpa login 401, bukan pemilik 403, tidak ditemukan 404.",
+}

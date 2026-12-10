@@ -6,11 +6,12 @@ from supabase import Client
 from core.database import get_supabase_client
 from core.user import CurrentUser
 from docs import consultants as docs
-from middleware import require_konsultan
+from middleware import get_current_user, require_konsultan
 from schemas.consultants import (
     ClientListFilters,
     ConsultantActiveToggle,
     ConsultantDashboardStats,
+    ConsultantUpdate,
     ScheduleCreate,
     ScheduleToggle,
     ScheduleUpdate,
@@ -35,6 +36,14 @@ def get_all_consultants(
     return consultant_service.list_active_consultants(
         db, spesialisasi, search, verified, min_price, max_price, page, page_size
     )
+
+
+@router.get("/summary", status_code=status.HTTP_200_OK, **docs.GET_CONSULTANT_SUMMARY)
+def get_consultant_summary(
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Client = Depends(get_supabase_client),
+):
+    return consultant_service.get_consultant_summary(db)
 
 
 @router.get("/me/next-session", **docs.GET_NEXT_SESSION)
@@ -105,6 +114,25 @@ def get_consultant_detail(id_konsultan: int, db: Client = Depends(get_supabase_c
 )
 def get_consultant_schedules(id_konsultan: int, db: Client = Depends(get_supabase_client)):
     return consultant_service.get_available_schedules(db, id_konsultan)
+
+
+@router.put("/{id_konsultan}", status_code=status.HTTP_200_OK, **docs.UPDATE_CONSULTANT)
+def update_consultant(
+    id_konsultan: int,
+    request: ConsultantUpdate,
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Client = Depends(get_supabase_client),
+):
+    return consultant_service.update_consultant(db, current_user, id_konsultan, request)
+
+
+@router.delete("/{id_konsultan}", status_code=status.HTTP_200_OK, **docs.DELETE_CONSULTANT)
+def delete_consultant(
+    id_konsultan: int,
+    current_user: CurrentUser = Depends(get_current_user),
+    db: Client = Depends(get_supabase_client),
+):
+    return consultant_service.delete_consultant(db, current_user, id_konsultan)
 
 
 @router.post("/schedules", status_code=status.HTTP_201_CREATED, **docs.UPLOAD_JADWAL_KONSULTAN)

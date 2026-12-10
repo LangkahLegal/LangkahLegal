@@ -5,8 +5,9 @@ from typing import Optional
 from supabase import Client
 
 from core.constants import StatusPembayaran, StatusPengajuan
-from core.exceptions import BadRequestError, ForbiddenError, InternalError, NotFoundError
+from core.exceptions import BadRequestError, ConflictError, ForbiddenError, InternalError, NotFoundError
 from core.user import CurrentUser
+from helpers.access import can_manage_consultant
 from helpers.filters import date_range, history_query_args, order_history, sort_by_schedule, time_range
 from helpers.listing import clean_search, page_window, with_pagination
 from helpers.rating import summarize_ratings
@@ -15,6 +16,7 @@ from repositories import consultant_repository, consultation_repository, schedul
 from schemas.consultants import (
     ClientListFilters,
     ConsultantActiveToggle,
+    ConsultantUpdate,
     ScheduleCreate,
     ScheduleToggle,
     ScheduleUpdate,
@@ -439,3 +441,57 @@ def toggle_schedule_slot(db: Client, current_user: CurrentUser, id_jadwal: int, 
 def toggle_global_active(db: Client, current_user: CurrentUser, payload: ConsultantActiveToggle) -> dict:
     updated = consultant_repository.update_by_user(db, current_user.id_user, {"is_active": payload.is_active})
     return {"data": updated, "count": None}
+
+
+def _ensure_can_manage(db: Client, current_user: CurrentUser, id_konsultan: int) -> None:
+    if not can_manage_consultant(current_user, id_konsultan):
+        raise ForbiddenError("Hanya pemilik profil atau admin yang dapat mengubah atau menghapus konsultan ini.")
+    if not consultant_repository.exists(db, id_konsultan):
+        raise NotFoundError("Konsultan tidak ditemukan")
+
+
+def update_consultant(db: Client, current_user: CurrentUser, id_konsultan: int, payload: ConsultantUpdate) -> dict:
+    _ensure_can_manage(db, current_user, id_konsultan)
+
+    update_data = payload.model_dump(exclude_none=True)
+    if not update_data:
+        raise BadRequestError("Tidak ada data yang diubah")
+
+    update_data["updated_at"] = now_wib().isoformat()
+    updated = consultant_repository.update_by_id(db, id_konsultan, update_data)
+    return {"message": "Profil konsultan berhasil diperbarui", "data": updated[0] if updated else None}
+
+
+def delete_consultant(db: Client, current_user: CurrentUser, id_konsultan: int) -> dict:
+    _ensure_can_manage(db, current_user, id_konsultan)
+
+    try:
+        consultant_repository.delete_by_id(db, id_konsultan)
+    except Exception as e:
+        logger.warning(f"Gagal menghapus konsultan {id_konsultan}: {e}")
+        raise ConflictError("Konsultan tidak dapat dihapus karena masih memiliki data terkait")
+
+    logger.info(f"Konsultan {id_konsultan} dihapus oleh user {current_user.id_user} ({current_user.role})")
+    return {"message": "Konsultan berhasil dihapus"}
+
+
+def _count_by(rows: list[dict], key: str) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for row in rows:
+        label = row.get(key) or "tidak_diketahui"
+        counts[label] = counts.get(label, 0) + 1
+    return counts
+
+
+def get_consultant_summary(db: Client) -> dict:
+    rows = consultant_repository.list_for_summary(db)
+    active = sum(1 for row in rows if row.get("is_active"))
+    return {
+        "data": {
+            "total": len(rows),
+            "aktif": active,
+            "nonaktif": len(rows) - active,
+            "per_status_verifikasi": _count_by(rows, "status_verifikasi"),
+            "per_spesialisasi": _count_by(rows, "spesialisasi"),
+        }
+    }

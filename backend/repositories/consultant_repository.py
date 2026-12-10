@@ -79,6 +79,14 @@ def count(db: Client, status_verifikasi: str | None = None) -> int:
     return query.limit(1).execute().count or 0
 
 
+def list_for_summary(db: Client) -> list[dict]:
+    return db.table(TABLE).select("status_verifikasi, spesialisasi, is_active").execute().data or []
+
+
+def delete_by_id(db: Client, id_konsultan: int) -> None:
+    db.table(TABLE).delete().eq("id_konsultan", id_konsultan).execute()
+
+
 def list_for_admin(
     db: Client,
     status_verifikasi: Optional[str] = None,

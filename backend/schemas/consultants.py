@@ -6,7 +6,7 @@ from fastapi import Query
 from pydantic import BaseModel, Field
 
 from schemas.filters import RENTANG_JADWAL_DESC, WAKTU_SESI_DESC, RentangJadwal, WaktuSesi
-from schemas.validation import DATE_PATTERN, TIME_PATTERN
+from schemas.validation import DATE_PATTERN, MAX_BIO, MAX_LONG_TEXT, MAX_NAME, MAX_SHORT_TEXT, MAX_URL, TIME_PATTERN
 
 
 class ScheduleCreate(BaseModel):
@@ -28,6 +28,19 @@ class ScheduleToggle(BaseModel):
 
 class ConsultantActiveToggle(BaseModel):
     is_active: bool
+
+
+class ConsultantUpdate(BaseModel):
+    nama_lengkap: Optional[str] = Field(None, min_length=1, max_length=MAX_NAME)
+    bio_singkat: Optional[str] = Field(None, max_length=MAX_BIO)
+    deskripsi_lengkap: Optional[str] = Field(None, max_length=MAX_LONG_TEXT)
+    gelar_akademik: Optional[str] = Field(None, max_length=MAX_NAME)
+    pendidikan_terakhir: Optional[str] = Field(None, max_length=MAX_SHORT_TEXT)
+    kota_praktik: Optional[str] = Field(None, max_length=MAX_NAME)
+    spesialisasi: Optional[str] = Field(None, max_length=MAX_SHORT_TEXT)
+    pengalaman_tahun: Optional[int] = Field(None, ge=0, le=80)
+    tarif_per_sesi: Optional[float] = Field(None, ge=0)
+    linkedin: Optional[str] = Field(None, max_length=MAX_URL)
 
 
 class ConsultantDashboardStats(BaseModel):
