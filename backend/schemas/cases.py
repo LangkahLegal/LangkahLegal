@@ -39,3 +39,4 @@ class CaseForm:
     jam_selesai: str = Form(..., pattern=TIME_PATTERN)
     dokumen_bukti: Optional[str] = Form(default=None, max_length=MAX_URL)
     dokumen_pendukung_files: list[UploadFile] | None = File(default=None)
+    is_mendesak: Optional[str] = Form(default=None, description="`true` atau `false`; kosong berarti `false`")

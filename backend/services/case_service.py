@@ -41,6 +41,7 @@ async def post_case(db: Client, current_user: CurrentUser, form: CaseForm) -> di
     dokumen_bukti = (
         ensure_https_url(form.dokumen_bukti, "Dokumen bukti harus berupa tautan https") if form.dokumen_bukti else None
     )
+    is_mendesak = _parse_mendesak(form.is_mendesak)
     ensure_not_past(form.tanggal_konsultasi, form.jam_mulai)
     _ensure_client_is_free(db, current_user.id_user, form)
 
@@ -55,6 +56,7 @@ async def post_case(db: Client, current_user: CurrentUser, form: CaseForm) -> di
             "jam_mulai": form.jam_mulai,
             "jam_selesai": form.jam_selesai,
             "status_bursa": StatusBursa.OPEN,
+            "is_mendesak": is_mendesak,
         },
     )
     if not created:
@@ -79,13 +81,24 @@ async def post_case(db: Client, current_user: CurrentUser, form: CaseForm) -> di
     uploaded, failed_docs = await upload_supporting_documents(
         db, valid_files, id_bursa, current_user.id_user, save_bursa_document
     )
-
     return {
         "message": "Kasus berhasil diposting secara anonim ke bursa",
         "data": created[0],
         "dokumen_terupload": [doc["nama_dokumen"] for doc in uploaded],
         "dokumen_gagal": failed_docs,
     }
+
+
+MENDESAK_NILAI = {"true": True, "1": True, "false": False, "0": False}
+
+
+def _parse_mendesak(value: str | None) -> bool:
+    teks = (value or "").strip().lower()
+    if not teks:
+        return False
+    if teks not in MENDESAK_NILAI:
+        raise BadRequestError("is_mendesak harus bernilai true atau false")
+    return MENDESAK_NILAI[teks]
 
 
 def _https_only(dokumen_bukti: str | None) -> str | None:
