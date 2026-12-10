@@ -1,5 +1,6 @@
 from typing import Optional
 
+from postgrest.exceptions import APIError
 from supabase import Client
 
 TABLE = "konsultan"
@@ -32,6 +33,8 @@ def list_active_catalog(
     max_price: Optional[float] = None,
     offset: Optional[int] = None,
     limit: Optional[int] = None,
+    order_by: str = "id_konsultan",
+    desc: bool = False,
 ) -> tuple[list[dict], int | None]:
     query = (
         db.table(TABLE)
@@ -64,11 +67,20 @@ def list_active_catalog(
     if max_price is not None:
         query = query.or_(f"tarif_per_sesi.lte.{max_price},tarif_per_sesi.is.null")
 
-    query = query.order("id_konsultan")
+    query = query.order(order_by, desc=desc, nullsfirst=False)
+    if order_by != "id_konsultan":
+        query = query.order("id_konsultan", desc=desc)
     if limit is not None:
         query = query.range(offset or 0, (offset or 0) + limit - 1)
 
-    result = query.execute()
+    try:
+        result = query.execute()
+    except APIError as e:
+        # offset lewat dari jumlah data, cukup ambil totalnya
+        if e.code != "PGRST103" or not offset:
+            raise
+        _, total = list_active_catalog(db, spesialisasi, search, verified, min_price, max_price, offset=0, limit=1)
+        return [], total
     return result.data or [], result.count
 
 

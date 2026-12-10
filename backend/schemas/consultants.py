@@ -3,7 +3,7 @@ from enum import Enum
 from typing import Optional
 
 from fastapi import Query
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 from schemas.filters import RENTANG_JADWAL_DESC, WAKTU_SESI_DESC, RentangJadwal, WaktuSesi
 
@@ -56,3 +56,20 @@ class ClientListFilters:
     jadwal: RentangJadwal = Query(RentangJadwal.SEMUA, description=RENTANG_JADWAL_DESC)
     waktu: WaktuSesi = Query(WaktuSesi.SEMUA, description=WAKTU_SESI_DESC)
     urutkan: UrutanKlien = Query(UrutanKlien.TERBARU, description="Urutan menurut waktu pengajuan atau jadwal")
+
+
+class UrutanKonsultan(str, Enum):
+    TERBARU = "terbaru"
+    NAMA = "nama"
+
+
+MAX_LIMIT_KONSULTAN = 50
+
+
+class ConsultantSearchQuery(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    q: Optional[str] = Field(None, max_length=100)
+    urut: UrutanKonsultan = UrutanKonsultan.TERBARU
+    page: int = Field(1, ge=1)
+    limit: int = Field(10, ge=1, le=MAX_LIMIT_KONSULTAN)

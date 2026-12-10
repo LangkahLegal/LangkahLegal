@@ -1,4 +1,5 @@
 import logging
+import math
 from datetime import datetime
 from typing import Optional
 
@@ -15,11 +16,13 @@ from repositories import consultant_repository, consultation_repository, schedul
 from schemas.consultants import (
     ClientListFilters,
     ConsultantActiveToggle,
+    ConsultantSearchQuery,
     ScheduleCreate,
     ScheduleToggle,
     ScheduleUpdate,
     StatusKlien,
     UrutanKlien,
+    UrutanKonsultan,
 )
 
 logger = logging.getLogger(__name__)
@@ -32,6 +35,22 @@ UNPAID_STATUSES = [
     StatusPengajuan.DITOLAK,
     StatusPengajuan.KEDALUWARSA,
 ]
+
+
+def _format_catalog_item(item: dict) -> dict:
+    rating_avg, total_reviews = summarize_ratings(item.get("rating_ulasan", []))
+    user_data = item.get("users") or {}
+    return {
+        "id": item["id_konsultan"],
+        "name": item["nama_lengkap"],
+        "spec": item["spesialisasi"],
+        "rating": rating_avg,
+        "reviews": total_reviews,
+        "status": "online",
+        "foto_profil": user_data.get("foto_profil"),
+        "status_verifikasi": item.get("status_verifikasi"),
+        "tarif_per_sesi": item.get("tarif_per_sesi"),
+    }
 
 
 def list_active_consultants(
@@ -57,30 +76,59 @@ def list_active_consultants(
             limit=limit,
         )
 
-        formatted_data = []
-        for item in rows:
-            rating_avg, total_reviews = summarize_ratings(item.get("rating_ulasan", []))
-            user_data = item.get("users") or {}
-
-            formatted_data.append(
-                {
-                    "id": item["id_konsultan"],
-                    "name": item["nama_lengkap"],
-                    "spec": item["spesialisasi"],
-                    "rating": rating_avg,
-                    "reviews": total_reviews,
-                    "status": "online",
-                    "foto_profil": user_data.get("foto_profil"),
-                    "status_verifikasi": item.get("status_verifikasi"),
-                    "tarif_per_sesi": item.get("tarif_per_sesi"),
-                }
-            )
-
+        formatted_data = [_format_catalog_item(item) for item in rows]
         payload = {"message": "Katalog konsultan berhasil dimuat", "data": formatted_data}
         return with_pagination(payload, total if total is not None else len(formatted_data), page, page_size)
     except Exception as e:
         logger.error(f"Backend Error: {e}")
         return {"data": [], "message": str(e)}
+
+
+_URUTAN_KONSULTAN = {
+    UrutanKonsultan.TERBARU: ("created_at", True),
+    UrutanKonsultan.NAMA: ("nama_lengkap", False),
+}
+
+
+def search_consultants(db: Client, params: ConsultantSearchQuery) -> dict:
+    order_by, desc = _URUTAN_KONSULTAN[params.urut]
+    search = clean_search(params.q) or None
+    rows, total = consultant_repository.list_active_catalog(
+        db,
+        search=search,
+        offset=(params.page - 1) * params.limit,
+        limit=params.limit,
+        order_by=order_by,
+        desc=desc,
+    )
+    total = total or 0
+    total_pages = math.ceil(total / params.limit)
+
+    # empty_reason buat frontend milih tampilan kosong tanpa baca message
+    if total == 0 and search:
+        empty_reason = "tidak_cocok"
+        message = f'Tidak ada konsultan yang cocok dengan "{search}"'
+    elif total == 0:
+        empty_reason = "belum_ada_konsultan"
+        message = "Belum ada konsultan aktif"
+    elif params.page > total_pages:
+        empty_reason = "halaman_tidak_ada"
+        message = f"Halaman {params.page} tidak ada, hanya ada {total_pages} halaman"
+    else:
+        empty_reason = None
+        message = "Daftar konsultan berhasil dimuat"
+
+    return {
+        "message": message,
+        "data": [_format_catalog_item(item) for item in rows],
+        "empty_reason": empty_reason,
+        "total": total,
+        "page": params.page,
+        "limit": params.limit,
+        "total_pages": total_pages,
+        "has_next": params.page < total_pages,
+        "has_prev": params.page > 1 and total > 0,
+    }
 
 
 def get_consultant_detail(db: Client, id_konsultan: int) -> dict:

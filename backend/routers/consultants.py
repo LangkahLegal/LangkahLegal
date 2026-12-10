@@ -1,16 +1,20 @@
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Query, status
+from pydantic import ValidationError
 from supabase import Client
 
 from core.database import get_supabase_client
+from core.exceptions import BadRequestError
 from core.user import CurrentUser
 from docs import consultants as docs
 from middleware import require_konsultan
 from schemas.consultants import (
+    MAX_LIMIT_KONSULTAN,
     ClientListFilters,
     ConsultantActiveToggle,
     ConsultantDashboardStats,
+    ConsultantSearchQuery,
     ScheduleCreate,
     ScheduleToggle,
     ScheduleUpdate,
@@ -34,6 +38,35 @@ def get_all_consultants(
     return consultant_service.list_active_consultants(
         db, spesialisasi, search, verified, min_price, max_price, page, page_size
     )
+
+
+_PESAN_PARAM_SALAH = {
+    "q": "q maksimal 100 karakter",
+    "urut": "urut harus terbaru atau nama",
+    "page": "page harus bilangan bulat minimal 1",
+    "limit": f"limit harus bilangan bulat 1 sampai {MAX_LIMIT_KONSULTAN}",
+}
+
+
+def _search_params(
+    q: Optional[str] = Query(None, description="Nama atau keahlian"),
+    urut: str = Query("terbaru", description="terbaru | nama"),
+    page: str = Query("1", description="Mulai dari 1"),
+    limit: str = Query("10", description=f"Maks. {MAX_LIMIT_KONSULTAN}"),
+) -> ConsultantSearchQuery:
+    try:
+        return ConsultantSearchQuery(q=q or None, urut=urut, page=page, limit=limit)
+    except ValidationError as e:
+        fields = dict.fromkeys(str(err["loc"][0]) for err in e.errors())
+        raise BadRequestError("; ".join(_PESAN_PARAM_SALAH[f] for f in fields))
+
+
+@router.get("/search", status_code=status.HTTP_200_OK)
+def search_consultants(
+    params: ConsultantSearchQuery = Depends(_search_params),
+    db: Client = Depends(get_supabase_client),
+):
+    return consultant_service.search_consultants(db, params)
 
 
 @router.get("/me/next-session", **docs.GET_NEXT_SESSION)
