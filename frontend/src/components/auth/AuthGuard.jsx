@@ -25,6 +25,7 @@ const ROUTE_ROLES = [
   { path: "/request", roles: ["konsultan"] },
   { path: "/consultation", roles: ["konsultan"], exact: true },
   { path: "/history/client", roles: ["client"] },
+  { path: "/konsultasi", roles: ["client"] },
   { path: "/history/consultant", roles: ["konsultan"] },
   { path: "/payment", roles: ["client"] },
   { path: "/verification", roles: ["admin"] },

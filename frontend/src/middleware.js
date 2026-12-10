@@ -12,6 +12,7 @@ export const config = {
     "/dashboard/:path*",
     "/consultation/:path*",
     "/history/:path*",
+    "/konsultasi/:path*",
     "/schedule/:path*",
     "/setting/:path*",
     "/bursa/:path*",
