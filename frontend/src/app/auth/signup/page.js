@@ -42,15 +42,20 @@ export default function SignupPage() {
       setErrorMsg(`Password minimal ${MIN_PASSWORD_LENGTH} karakter.`);
       return;
     }
+    if (formData.password !== formData.confirmPassword) {
+      setErrorMsg("Password dan konfirmasi password tidak cocok.");
+      return;
+    }
 
     setIsLoading(true);
     setErrorMsg("");
 
     try {
       await authService.signUpWithPassword({
-        ...formData,
+        email: formData.email,
+        password: formData.password,
+        name: formData.name,
         role: selectedRole,
-        emailRedirectTo: `${getAppOrigin()}/auth/callback`,
       });
 
       sessionStorage.setItem(

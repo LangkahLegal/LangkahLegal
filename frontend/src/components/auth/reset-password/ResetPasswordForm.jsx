@@ -26,7 +26,8 @@ export default function ResetPasswordForm({ onSubmit, isLoading, errorMsg }) {
         placeholder="••••••••"
         value={formData.newPassword}
         onChange={handleChange}
-        data-testid="reset-password-new-input"
+        required
+        data-testid="reset-password-input"
       />
 
       <PasswordField
@@ -35,8 +36,8 @@ export default function ResetPasswordForm({ onSubmit, isLoading, errorMsg }) {
         placeholder="••••••••"
         value={formData.confirmPassword}
         onChange={handleChange}
-        data-testid="reset-password-confirm-input"
-        labelTestId="reset-password-confirm-label"
+        required
+        data-testid="reset-confirm-password-input"
       />
 
       <Button type="submit" className="mt-2 w-full" disabled={isLoading} data-testid="reset-password-submit-btn">

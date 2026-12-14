@@ -7,6 +7,8 @@ export default function VerifyActions({
   onSubmit,
   onResend,
   isLoading,
+  isResending,
+  resendCooldown,
   isDisableSubmit,
 }) {
   return (
@@ -33,10 +35,14 @@ export default function VerifyActions({
         <Button
           variant="ghost"
           onClick={onResend}
-          className="!px-0 !py-2 -my-2 !h-auto !bg-transparent !text-primary-light hover:!text-primary font-bold text-sm tracking-wide"
-          data-testid="otp-resend-btn"
+          disabled={isResending || resendCooldown > 0}
+          className="!px-0 !py-2 -my-2 !h-auto !bg-transparent !text-primary-light hover:!text-primary font-bold text-sm tracking-wide disabled:!text-muted"
         >
-          Kirim Ulang
+          {isResending
+            ? "Mengirim..."
+            : resendCooldown > 0
+              ? `Kirim ulang dalam ${resendCooldown} detik`
+              : "Kirim Ulang"}
         </Button>
       </div>
     </div>

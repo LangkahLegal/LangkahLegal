@@ -6,6 +6,7 @@ export default function SignupForm({ onSubmit, isLoading, errorMsg }) {
     name: "",
     email: "",
     password: "",
+    confirmPassword: "",
   });
 
   const handleChange = (e) =>
@@ -47,12 +48,23 @@ export default function SignupForm({ onSubmit, isLoading, errorMsg }) {
       />
 
       <PasswordField
+        label="Password"
         name="password"
         placeholder="••••••••"
         value={formData.password}
         onChange={handleChange}
         required
         data-testid="signup-password-input"
+      />
+
+      <PasswordField
+        label="Konfirmasi Password"
+        name="confirmPassword"
+        placeholder="••••••••"
+        value={formData.confirmPassword}
+        onChange={handleChange}
+        required
+        data-testid="signup-confirm-password-input"
       />
 
       <Button type="submit" className="mt-4 w-full" disabled={isLoading} data-testid="signup-submit-btn">

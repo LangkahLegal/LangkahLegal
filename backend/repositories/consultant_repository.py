@@ -119,6 +119,10 @@ def update_by_user(db: Client, id_user: int, data: dict) -> list[dict]:
     return db.table(TABLE).update(data).eq("id_user", id_user).execute().data
 
 
+def insert(db: Client, data: dict) -> list[dict]:
+    return db.table(TABLE).insert(data).execute().data
+
+
 def list_recommendable(db: Client) -> list[dict]:
     """Konsultan yang boleh direkomendasikan chatbot: hanya yang terverifikasi dan sedang aktif.
 

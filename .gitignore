@@ -1,2 +1,5 @@
 .env.local
 pm-things/
+
+# Override opsional npm run review (bukan token)
+.env.review

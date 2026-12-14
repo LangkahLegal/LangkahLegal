@@ -39,13 +39,8 @@ export default function AuthCallbackPage() {
         }
 
         const pending = sessionStorage.getItem("pending_auth");
-        if (pending) {
-          const { role, flow } = JSON.parse(pending);
-          if (flow === "oauth_signup" && role) {
-            await authService.updateRole(role);
-          }
-          sessionStorage.removeItem("pending_auth");
-        }
+        const pendingAuth = pending ? JSON.parse(pending) : null;
+        sessionStorage.removeItem("pending_auth");
 
         const nextPath = urlParams.get("next");
         const isInternalPath =
@@ -55,12 +50,15 @@ export default function AuthCallbackPage() {
           return;
         }
 
-        const profile = await authService.getProfile();
+        let profile = await authService.getProfile();
         let role = profile?.role;
 
         if (!role) {
-          role = "client";
-          await authService.updateRole(role);
+          role = pendingAuth?.flow === "oauth_signup" && pendingAuth?.role
+            ? pendingAuth.role
+            : "client";
+          profile = await authService.updateRole(role);
+          role = profile?.role || role;
         }
 
         if (role === "admin") {

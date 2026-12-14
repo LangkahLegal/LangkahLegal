@@ -1,17 +1,19 @@
 import base64
 import hashlib
 import json
+import logging
 import secrets
 from typing import Optional
-from urllib.parse import quote, urlencode
+from urllib.parse import urlencode
 
 import httpx
 from supabase import Client
 
 from core.config import get_settings
-from core.exceptions import AppError, BadRequestError, InternalError, UnauthorizedError
+from core.database import get_supabase_client
+from core.exceptions import AppError, BadRequestError, ConflictError, InternalError, UnauthorizedError
 from helpers.profile import find_profile
-from repositories import user_repository
+from repositories import consultant_repository, user_repository
 from schemas.auth import (
     ForgotPasswordPayload,
     OAuthPayload,
@@ -24,6 +26,7 @@ from schemas.auth import (
 )
 
 PASSWORD_LOGIN = "password"
+logger = logging.getLogger(__name__)
 
 
 def _get_service_headers() -> dict:
@@ -56,9 +59,18 @@ def _raise_auth_error(response: httpx.Response) -> None:
             or detail
         )
     except ValueError:
-        pass
+        payload = None
 
-    raise AppError(detail, status_code=response.status_code)
+    if response.status_code == 526:
+        detail = "Layanan email gagal memverifikasi sertifikat SMTP. Periksa konfigurasi SMTP Supabase."
+    logger.error(
+        "Supabase Auth gagal: status=%s path=%s payload=%s body=%s",
+        response.status_code,
+        response.request.url.path,
+        payload,
+        response.text[:500],
+    )
+    raise AppError(detail, status_code=502 if response.status_code == 526 else response.status_code)
 
 
 def _generate_pkce_pair() -> tuple[str, str]:
@@ -96,22 +108,19 @@ def _get_auth_user(token: str, db: Client):
 
 
 async def sign_up(payload: SignUpPayload) -> dict:
-    options = {
-        "data": {
-            "full_name": payload.name,
-            "role": payload.role,
-        }
-    }
-    if payload.emailRedirectTo:
-        options["email_redirect_to"] = payload.emailRedirectTo
-
+    params = {"redirect_to": payload.emailRedirectTo} if payload.emailRedirectTo else {}
     data = await _post_auth(
         "/auth/v1/signup",
         {
             "email": payload.email,
             "password": payload.password,
-            "options": options,
+            # REST GoTrue menerima metadata langsung di `data`; `options.data` hanya kontrak supabase-js.
+            "data": {
+                "full_name": payload.name,
+                "role": payload.role,
+            },
         },
+        params=params,
     )
 
     return {
@@ -139,20 +148,62 @@ async def send_otp_login(payload: OtpLoginPayload) -> dict:
 
 
 async def resend_signup_otp(payload: ResendOtpPayload) -> dict:
-    options = {}
-    if payload.emailRedirectTo:
-        options["email_redirect_to"] = payload.emailRedirectTo
-
+    params = {"redirect_to": payload.emailRedirectTo} if payload.emailRedirectTo else {}
     await _post_auth(
         "/auth/v1/resend",
         {
             "type": "signup",
             "email": payload.email,
-            "options": options,
         },
+        params=params,
     )
 
     return {"sent": True}
+
+
+def _finalize_signup(user: dict) -> dict:
+    db = get_supabase_client()
+    metadata = user.get("user_metadata") or {}
+    role = metadata.get("role")
+    if role not in {"client", "konsultan"}:
+        raise BadRequestError("Role pendaftaran tidak valid.")
+
+    auth_user_id = user.get("id")
+    email = user.get("email")
+    if not auth_user_id or not email:
+        raise BadRequestError("Data akun Supabase tidak lengkap.")
+
+    existing = user_repository.list_by_auth_user_id(db, auth_user_id)
+    if existing:
+        profile = existing[0]
+        if profile.get("role") != role:
+            raise ConflictError("Role akun tidak sesuai dengan pendaftaran awal.")
+    else:
+        created = user_repository.insert(
+            db,
+            {
+                "auth_user_id": auth_user_id,
+                "email": email,
+                "nama": metadata.get("full_name") or metadata.get("name") or email.split("@")[0],
+                "role": role,
+            },
+        )
+        if not created:
+            raise InternalError("Gagal membuat profil user.")
+        profile = created[0]
+
+    if role == "konsultan" and consultant_repository.get_id_by_user(db, profile["id_user"]) is None:
+        consultant_repository.insert(
+            db,
+            {
+                "id_user": profile["id_user"],
+                "nama_lengkap": profile["nama"],
+                "status_verifikasi": "pending",
+                "is_active": False,
+            },
+        )
+
+    return profile
 
 
 async def verify_otp(payload: VerifyOtpPayload) -> dict:
@@ -161,16 +212,15 @@ async def verify_otp(payload: VerifyOtpPayload) -> dict:
         {
             "email": payload.email,
             "token": payload.token,
-            "type": payload.type or "email",
+            "type": payload.type,
         },
     )
 
     session_payload = data.get("session") or data
+    user = session_payload.get("user") if isinstance(session_payload, dict) else None
+    profile = _finalize_signup(user) if payload.type == "signup" and user else None
 
-    return {
-        "session": session_payload,
-        "user": session_payload.get("user") if isinstance(session_payload, dict) else None,
-    }
+    return {"session": session_payload, "user": user, "profile": profile}
 
 
 async def login_with_password(payload: PasswordLoginPayload) -> dict:
@@ -271,19 +321,27 @@ def update_role(db: Client, token: str, payload: RolePayload) -> dict:
         "role": payload.role,
     }
 
-    existing = user_repository.list_by_auth_user_id(db, user.id, "id_user")
+    existing = user_repository.list_by_auth_user_id(db, user.id, "id_user, role")
 
     if existing:
-        profile = existing[0]
-        user_repository.update(db, profile["id_user"], payload_data)
-        return {**payload_data, "id_user": profile["id_user"]}
+        raise ConflictError("Role akun yang sudah terdaftar tidak dapat diubah.")
 
     created = user_repository.insert(db, payload_data)
+    if not created:
+        raise InternalError("Gagal memperbarui role.")
 
-    if created:
-        return created[0]
-
-    raise InternalError("Gagal memperbarui role.")
+    profile = created[0]
+    if payload.role == "konsultan":
+        consultant_repository.insert(
+            db,
+            {
+                "id_user": profile["id_user"],
+                "nama_lengkap": display_name,
+                "status_verifikasi": "pending",
+                "is_active": False,
+            },
+        )
+    return profile
 
 
 async def logout(token: str) -> None:
@@ -298,16 +356,14 @@ async def logout(token: str) -> None:
 
 
 async def forgot_password(payload: ForgotPasswordPayload) -> dict:
-    body = {"email": payload.email}
+    db = get_supabase_client()
+    if not user_repository.list_by_email(db, payload.email, "id_user"):
+        return {"sent": True}
 
-    params = {}
-    if payload.emailRedirectTo:
-        separator = "&" if "?" in payload.emailRedirectTo else "?"
-        params["redirect_to"] = f"{payload.emailRedirectTo}{separator}email={quote(payload.email)}"
-
+    params = {"redirect_to": payload.emailRedirectTo} if payload.emailRedirectTo else {}
     await _post_auth(
         "/auth/v1/recover",
-        payload=body,
+        payload={"email": payload.email},
         params=params,
     )
 

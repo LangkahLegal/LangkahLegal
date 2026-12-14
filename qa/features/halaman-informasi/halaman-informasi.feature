@@ -8,6 +8,11 @@ Feature: Halaman informasi publik
     Then setiap halaman informasi berhasil dimuat dengan judulnya
     And halaman tidak mengalami galat
 
+  @PUB-014
+  Scenario: Kebijakan privasi menjelaskan batas prototipe dan kanal permintaan
+    When pengguna membuka kebijakan privasi
+    Then kebijakan menjelaskan prototipe akademik dan menampilkan kontak privasi
+
   @PUB-013
   Scenario: Alamat yang tidak dikenal menampilkan halaman tidak ditemukan
     When pengguna membuka alamat yang tidak dikenal
